@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FSI P2: flashcards e quiz</title>
+<meta name="claude:search" content="Ferramenta de estudo com flashcards e quiz de múltipla escolha sobre Fundamentos de Sistemas de Informação: comércio eletrônico, ética em SI, gestão do conhecimento, decisão e mudança organizacional. A pessoa vira fichas pautadas, marca o que sabe e refaz só o que errou, ou responde um simulado com correção comentada. Visual de ficha de caderno com marca-texto.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caderno de estudo, leve e direto
+   IDEA: as fichas pautadas e o marca-texto das anotações
+   PICTURE: a ficha grande no centro, frente e verso
+   COLOUR: papel branco, tinta violeta, marca-texto verde-água, lilás e pêssego
+   TYPE: Patrick Hand nas fichas, Nunito na interface; LAYOUT: abas, ficha, controles */
+:root{color-scheme:light dark;--bg:light-dark(#eef0ea,#17161d);--card:light-dark(#fff,#23212c);--ink:light-dark(#2a2340,#ece8f6);--mute:light-dark(#6d6680,#a8a2b8);--line:light-dark(#c9d6e3,#3a3748);--teal:light-dark(#7fd8cc,#2f7f76);--lil:light-dark(#d8bff0,#6a4f8c);--pea:light-dark(#ffd7ad,#8a5d33);--ok:light-dark(#1f8a5b,#5fd39a);--bad:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hl{background:linear-gradient(transparent 45%,var(--teal) 45%,var(--teal) 90%,transparent 90%);padding:0 3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{max-width:760px;margin:0 auto;padding:22px 16px 6px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button[aria-pressed=true]{background:var(--lil);border-color:transparent;font-weight:800}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.filt button{min-height:38px;padding:4px 12px;font-size:14px}
+.filt button[aria-pressed=true]{background:var(--pea);border-color:transparent;font-weight:700}
+</style>
+<header class="top">
+<h1>FSI P2: <span class="hl">flashcards e quiz</span></h1>
+<p class="sub">Aulas 7 a 12, com o conteúdo dos slides e as pegadinhas da Lista 2.</p>
+<div class="tabs" role="group" aria-label="Modo"><button id="tF" aria-pressed="true">Flashcards</button><button id="tQ" aria-pressed="false">Quiz</button></div>
+<div class="filt" id="filt" role="group" aria-label="Filtrar por aula"></div>
+</header>
+<style>
+main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
+.card{position:relative;background:var(--card);border-radius:6px 22px 6px 6px;box-shadow:0 10px 28px rgb(40 30 70/.14);min-height:300px;padding:44px 22px 26px 26px;background-image:repeating-linear-gradient(transparent 0 33px,var(--line) 33px 34px);background-position:0 30px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;border-top:6px solid var(--lil)}
+.card.back{border-top-color:var(--teal)}
+.card .tag{position:absolute;top:10px;left:22px;font-size:13px;color:var(--mute);font-weight:700}
+.card .side{position:absolute;top:10px;right:20px;font-size:13px;color:var(--mute)}
+.card p{font-family:"Patrick Hand",cursive;font-size:clamp(21px,4.6vw,27px);line-height:34px;margin:0;text-wrap:pretty}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;align-items:center}
+.bar .grow{flex:1}
+.cnt{color:var(--mute);font-size:14px}
+.yes{border-color:var(--ok);color:var(--ok);font-weight:700}.no{border-color:var(--bad);color:var(--bad);font-weight:700}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.empty{padding:40px 10px;text-align:center;color:var(--mute)}
+</style>
+<main id="app"></main>
+<style>
+.q{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 6px 18px rgb(40 30 70/.1);border-top:6px solid var(--pea)}
+.q h2{font-size:19px;line-height:1.35;margin:4px 0 14px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.exp{margin-top:12px;padding:12px 14px;border-left:4px solid var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:6px}
+.score{font-size:48px;font-weight:800;line-height:1}
+</style>
+<script>
+{
+const A=['Todas','Aula 7','Aula 8','Aula 9','Aulas 10-12','ECOS'];
+const F=[
+['Aula 7','O que é e-commerce?','Compra e venda por meios eletrônicos, geralmente para uso pessoal e não para revenda. Ex.: comprar um fone na Amazon.'],
+['Aula 7','O que é e-business?','Uso da TIC para executar as funções da empresa: estoque, entregas, pagamentos, chat com clientes. É mais amplo que o e-commerce.'],
+['Aula 7','Marketplace é a definição de e-commerce?','Não. Marketplace é só um dos modelos de negócio do e-commerce.'],
+['Aula 7','Loja virtual','A empresa vende os próprios produtos ou serviços em site próprio, direto ao cliente.'],
+['Aula 7','E-marketplace','Plataforma que reúne vários vendedores num só lugar. Ex.: Amazon com várias lojas.'],
+['Aula 7','Leilão eletrônico','Compradores dão lances e leva quem oferecer o maior valor dentro do prazo. Ex.: eBay.'],
+['Aula 7','Portal eletrônico','Plataforma que reúne informações e serviços online para os usuários. Ex.: portal do banco, da universidade, gov.br.'],
+['Aula 7','B2C','Empresa vende direto para uma pessoa. Ex.: Amazon, Netflix, iFood.'],
+['Aula 7','B2B (com o detalhe que cai)','Empresa vende para empresa, e as transações ocorrem via redes setoriais privadas. Ex.: Coca-Cola para supermercado.'],
+['Aula 7','C2C','Pessoa comum negocia direto com outra pessoa comum. Ex.: vender celular usado na OLX.'],
+['Aula 7','M-commerce é só marketing personalizado pelo celular?','Não. São compras pelo celular, e ele amplia a personalização para qualquer hora e lugar.'],
+['Aula 7','Marketing interativo e personalizado','A empresa mostra anúncios e recomendações com base no que você gosta.'],
+['Aula 7','Desintermediação','Cortar o intermediário: o fabricante vende direto ao consumidor. Fábrica → cliente. Ex.: site da Nike.'],
+['Aula 7','Vantagens da desintermediação','Preço menor para o cliente, mais lucro para a empresa, contato direto com o consumidor, mais controle sobre vendas e atendimento.'],
+['Aula 7','Reintermediação','Troca o intermediário físico por um digital. Ex.: a Nike vendendo pela Amazon ou Mercado Livre.'],
+['Aula 7','Internet x intranet','Internet: rede pública. Intranet: rede interna da empresa, só para funcionários.'],
+['Aula 7','Vantagens da intranet','Baixo custo, facilidade de conexão e integração. Menos papel, menos tempo, mais organização.'],
+['Aula 7','Infraestrutura universal = ?','Interoperabilidade: padrões que qualquer sistema ou organização pode adotar. Não tem a ver com funcionalidades.'],
+['Aula 7','Os 6 desafios do e-commerce (MeMo CoSe ReIn)','Modelos emergentes, Mudança organizacional, Conflito de canais, Segurança e privacidade, Resistência na cadeia de suprimentos, Inclusão e eficiência.'],
+['Aula 7','Modelos de negócio emergentes','Surgem por mudanças tecnológicas, sociais ou econômicas (Netflix, Airbnb). Desafio: achar caminhos que garantam lucro sustentável.'],
+['Aula 7','Mudança organizacional (3 exemplos)','Processos internos (pedido sai do papel), papéis dos funcionários (atendem por chat/WhatsApp), parceiros (sistemas conectados).'],
+['Aula 7','Conflito de canais','A empresa passa a vender pela internet e compete com os próprios revendedores ou canais tradicionais.'],
+['Aula 7','Resistência na cadeia de suprimentos','Grandes fornecedores temem perder o controle dos processos ou ver o produto virar commodity em e-marketplaces.'],
+['Aula 7','Commodity','Produto visto como praticamente igual ao dos concorrentes, então o cliente escolhe pelo preço.'],
+['Aula 7','Inclusão e eficiência','Pequenos fornecedores entram no comércio eletrônico; grandes empresas cortam custos automatizando pedidos e propostas.'],
+['Aula 8','4 dimensões morais do SI (IPSV)','Informação (privacidade), Propriedade, qualidade do Sistema, qualidade de Vida.'],
+['Aula 8','Opt-out','A coleta acontece até você pedir para parar (consentimento implícito). Opt-in é o explícito.'],
+['Aula 8','Ética x social x política','Ética: certo/errado, escolha individual. Social: expectativa da sociedade. Política: conflitos que geram leis.'],
+['Aula 8','Objetivo das dimensões morais do SI','Ajudar as pessoas a tomar decisões corretas dentro do ambiente tecnológico.'],
+['Aula 8','Privacidade','Direito de não ser incomodado e de estar livre da vigilância de terceiros, organizações ou do Estado.'],
+['Aula 8','Cookies x web bugs','Cookies monitoram visitas a sites. Web bugs monitoram comportamento sem o usuário saber.'],
+['Aula 8','Consentimento informado','A empresa avisa o que coleta e por quê, e você precisa concordar.'],
+['Aula 8','Opt-in','Você só participa se aceitar ativamente. É o mais protetivo.'],
+['Aula 8','Criptografia','Deixa os dados ilegíveis para quem não tem a chave.'],
+['Aula 8','P3P','O site declara a política de privacidade num formato que o navegador lê sozinho e compara com suas preferências.'],
+['Aula 8','Direito autoral protege o quê?','Obras literárias, artísticas e programas de computador, por tempo limitado.'],
+['Aula 8','Propriedade industrial (PMD)','Patente (invenção), Marca (identidade visual), Desenho industrial (aparência do produto, ex.: garrafa da Coca-Cola).'],
+['Aula 8','INPI','Órgão brasileiro que registra a propriedade industrial (e também software).'],
+['Aula 8','Impactos negativos na qualidade de vida','Exclusão digital e perda de empregos por obsolescência; fronteira borrada entre trabalho, família e lazer.'],
+['Aula 8','Doenças ocupacionais de SI','LER, lesão por esforço repetitivo (ex.: tendinite), e síndrome da visão de computador (cansaço ocular, visão turva).'],
+['Aula 9','Gestão do conhecimento','Processo sistemático e intencional de gerar, guardar, compartilhar e aplicar conhecimento.'],
+['Aula 9','Onde as organizações investem para ter vantagem competitiva','Aprendizagem, novos processos, conhecimento tácito e memória organizacional, cargos específicos.'],
+['Aula 9','Conhecimento tácito x explícito','Tácito: na experiência das pessoas, não documentado. Explícito: documentado, compartilhável.'],
+['Aula 9','Gestão do conhecimento (definição da lista)','Processo sistemático e intencional de geração, codificação e disseminação de conhecimentos para atingir a excelência organizacional.'],
+['Aula 9','Conhecimento na economia globalizada é...','O ativo de produção mais importante (não secundário).'],
+['Aula 9','4 papéis da infraestrutura de conhecimento (CCCD)','STC Cria · IA Captura e codifica · Colaboração em grupo Compartilha · Escritório Distribui.'],
+['Aula 9','Sistemas de trabalhadores do conhecimento (STC)','Criam e integram conhecimento novo. Exigem hardware potente (estação de trabalho), boa interface, software específico como CAD e base externa de conhecimento.'],
+['Aula 9','Sistemas de escritório','Distribuem a informação: processador de texto, calendário eletrônico, digitalização de imagens. Não capturam conhecimento.'],
+['Aula 9','Colaboração em grupo','Compartilha: groupware, intranets, portais corporativos.'],
+['Aula 9','Redes neurais','Ramo da IA: modelo simplificado do cérebro que aprende e reconhece padrões. Não é colaboração em grupo.'],
+['Aula 9','CKO','Executivo-chefe do conhecimento: o cargo específico da gestão do conhecimento.'],
+['Aulas 10-12','Decisão estruturada / semi / não estruturada','Estruturada: operacional. Semiestruturada: gerencial. Não estruturada: estratégica.'],
+['Aulas 10-12','4 estágios da decisão (ICSI)','Inteligência, Concepção, Seleção, Implementação. Não é linear.'],
+['Aulas 10-12','SAD','Sistema do nível gerencial que combina dados, ferramentas analíticas e modelos para apoiar decisões estruturadas e semiestruturadas.'],
+['Aulas 10-12','Dois tipos de SAD','Orientado por modelo (simulações se-então) e orientado por dados (analisa bancos existentes, inclui mineração).'],
+['Aulas 10-12','Análise de sensibilidade','Perguntas "e se" repetidas, mudando uma variável para ver o impacto no resultado.'],
+['Aulas 10-12','SAD x SADG x SAE','SAD: gerencial, semiestruturada. SADG: grupo, não estruturada, reunião eletrônica. SAE: estratégico, não estruturada, painéis.'],
+['Aulas 10-12','Data warehouse x data mart','Armazém de dados da empresa toda x pedaço dele por assunto ou departamento.'],
+['Aulas 10-12','4 níveis de mudança (ARRP)','Automação, Racionalização, Reengenharia, Mudança de paradigma. Do menor para o maior risco e retorno.'],
+['Aulas 10-12','Reengenharia','Reprojeto radical dos processos de negócio, ruptura rápida para simplificar o fluxo de trabalho.'],
+['Aulas 10-12','Racionalização de procedimentos','Simplificar os procedimentos operacionais padrão.'],
+['Aulas 10-12','TQM x reengenharia','TQM: japonês, gradual e contínuo, qualidade em tudo. Reengenharia: norte-americana, rápida e radical, reinventa processos.'],
+['Aulas 10-12','Payback','Tempo para recuperar o investimento inicial. Útil em ambiente de alto risco.'],
+['Aulas 10-12','VPL x TIR','VPL: valor presente dos fluxos futuros menos o custo inicial. TIR: taxa que iguala investimento e retornos.'],
+['Aulas 10-12','3 dimensões do risco de projeto','Tamanho, estrutura (clareza dos requisitos), experiência com a tecnologia.'],
+['Aulas 10-12','4 causas de sucesso ou fracasso','Envolvimento do usuário, apoio da administração, complexidade e risco, qualidade do gerenciamento.'],
+['Aulas 10-12','Abordagem sociotécnica','Mescla eficiência técnica com necessidades humanas e organizacionais.'],
+['Aulas 10-12','Agente de mudança','Catalisador que garante a adaptação da organização ao novo sistema.'],
+['Aulas 10-12','Cooptação','Trazer os resistentes para dentro do processo de projetar e implementar.'],
+['ECOS','Ecossistema de software','Atores e artefatos colaborando sobre uma plataforma comum para criar extensões, com benefício técnico e financeiro para todos.'],
+['ECOS','Keystone','A organização-chave que mantém a plataforma do ecossistema.'],
+['ECOS','ECOS x software tradicional','No ECOS: menor custo de manutenção para a keystone, colaboração de vários atores, poder descentralizado.']
+];
+const Q=[
+['Aula 7','Qual afirmação descreve corretamente e-business?',['Compra e venda de produtos pela internet para uso pessoal','Uso da TIC para executar as funções da empresa','Plataforma que reúne vários vendedores','Venda direta do fabricante ao consumidor'],1,'E-business é a empresa inteira operando com TIC (estoque, entregas, pagamentos). Compra e venda é e-commerce.'],
+['Aula 7','Sobre marketplace, é correto dizer:',['É a definição de e-commerce','É sinônimo de e-business','É um dos modelos de negócio do e-commerce','É uma categoria, como B2B'],2,'Pegadinha das suas fichas: marketplace é só um modelo de negócio.'],
+['Aula 7','O que diferencia o B2B, além de ser empresa vendendo para empresa?',['Usa sempre leilão eletrônico','As transações ocorrem via redes setoriais privadas','Só funciona pelo celular','Elimina todos os intermediários'],1,'B2B ocorre em redes setoriais privadas entre as empresas.'],
+['Aula 7','Vender um celular usado para outra pessoa na OLX é:',['B2C','B2B','C2C','Reintermediação'],2,'Pessoa comum vendendo para pessoa comum = C2C.'],
+['Aula 7','O m-commerce se caracteriza por:',['Ser apenas marketing personalizado via celular','Ampliar a personalização para qualquer hora e lugar','Ocorrer só em redes privadas','Eliminar o conflito de canais'],1,'Não é só marketing: leva a personalização a qualquer hora e lugar.'],
+['Aula 7','Uma marca de tênis passa a vender só no próprio site, sem lojas. Isso é:',['Reintermediação','Desintermediação','Conflito de canais','Commodity'],1,'Cortou os intermediários: fábrica → cliente.'],
+['Aula 7','A Nike passa a vender pela Amazon. Isso é:',['Desintermediação','Reintermediação','B2B','Leilão eletrônico'],1,'Trocou o intermediário físico por um digital.'],
+['Aula 7','"Infraestrutura universal" no e-commerce corresponde a:',['Funcionalidades avançadas','Interoperabilidade','Intranet','Redução de custos'],1,'Padrões que qualquer sistema ou organização pode adotar.'],
+['Aula 7','Uma loja passa a vender online e começa a concorrer com os próprios revendedores. Qual desafio?',['Resistência na cadeia de suprimentos','Conflito de canais','Mudança organizacional','Inclusão e eficiência'],1,'Concorrer com os próprios canais = conflito de canais.'],
+['Aula 7','Grandes fornecedores com medo de virar commodity em e-marketplaces ilustram:',['Conflito de canais','Resistência na cadeia de suprimentos','Modelos emergentes','Segurança e privacidade'],1,'Medo de perder controle ou virar commodity = resistência na cadeia.'],
+['Aula 7','Qual NÃO é vantagem da desintermediação?',['Preço menor para o cliente','Contato direto com o consumidor','Mais intermediários lucrando','Mais controle sobre vendas'],2,'Menos gente lucrando no meio é justamente a vantagem.'],
+['Aula 8','A dimensão que trata de conflitos sociais que geram leis e estatutos é a:',['Ética','Social','Política','Moral'],2,'Ética = indivíduo; social = expectativa da sociedade; política = lei.'],
+['Aula 8','Monitorar o comportamento do usuário sem que ele saiba é típico de:',['Cookies','Web bugs','P3P','Opt-in'],1,'Web bugs são invisíveis. Cookies registram visitas a sites.'],
+['Aula 8','Qual mecanismo é o mais protetivo à privacidade?',['Opt-out','Opt-in','Cookies','Web bugs'],1,'No opt-in você só participa se aceitar ativamente.'],
+['Aula 8','O P3P permite que:',['Os dados fiquem ilegíveis sem a chave','O navegador leia a política de privacidade do site e compare com suas preferências','A empresa venda dados com consentimento','O usuário apague cookies'],1,'Ilegível sem chave é criptografia.'],
+['Aula 8','O formato da garrafa da Coca-Cola é protegido como:',['Patente','Direito autoral','Desenho industrial','Marca'],2,'Desenho industrial protege a aparência do produto.'],
+['Aula 8','Programas de computador são protegidos por:',['Patente','Direito autoral','Desenho industrial','Segredo comercial apenas'],1,'Nas suas anotações: obras literárias, artísticas e programas de computador = direito autoral.'],
+['Aula 8','Tendinite por digitação é exemplo de:',['Síndrome da visão de computador','LER','Exclusão digital','Obsolescência'],1,'LER = lesão por esforço repetitivo.'],
+['Aula 9','O conhecimento que fica na experiência das pessoas e não está documentado é o:',['Explícito','Tácito','Organizacional','Estruturado'],1,'Tácito = não documentado.'],
+['Aula 9','Qual NÃO está entre os investimentos para vantagem competitiva citados em aula?',['Aprendizagem','Criação de novos processos','Cargos específicos','Redução do quadro de TI'],3,'Os quatro: aprendizagem, novos processos, tácito e memória organizacional, cargos específicos.'],
+['Aula 9','A função dos sistemas de escritório na gestão do conhecimento é:',['Capturar e codificar conhecimento especializado','Distribuir a informação','Criar conhecimento novo com CAD','Compartilhar via portais'],1,'Escritório distribui. Capturar e codificar é IA (pegadinha da Q2e e Q9d).'],
+['Aula 9','Redes neurais pertencem a:',['Sistemas de colaboração em grupo','Sistemas de escritório','Inteligência artificial','Sistemas de trabalhadores do conhecimento'],2,'Redes neurais são IA (pegadinha da Q9e).'],
+['Aulas 10-12','Decidir entrar num mercado novo, sem procedimento pronto, é uma decisão:',['Estruturada','Semiestruturada','Não estruturada','Operacional'],2,'Nova e dependente de julgamento = não estruturada.'],
+['Aulas 10-12','Qual nível de mudança tem MAIOR risco e retorno?',['Automação','Racionalização','Reengenharia','Mudança de paradigma'],3,'Ordem ARRP: automação < racionalização < reengenharia < paradigma.'],
+['Aulas 10-12','"Simplificação dos procedimentos operacionais padrão" define:',['Automação','Racionalização de procedimentos','Reengenharia','Mudança de paradigma'],1,'Reengenharia é o reprojeto radical; racionalização só simplifica.'],
+['Aulas 10-12','Mudança gradual e contínua, de origem japonesa, focada em qualidade:',['Reengenharia','TQM','Mudança de paradigma','Automação'],1,'TQM é lento e contínuo; reengenharia é rápida e radical.'],
+['Aulas 10-12','No SAD, fazer perguntas "e se" mudando uma variável é:',['Mineração de dados','OLAP','Análise de sensibilidade','Data mart'],2,'Análise de sensibilidade.'],
+['Aulas 10-12','Qual NÃO é dimensão do risco de um projeto?',['Tamanho','Estrutura','Experiência com a tecnologia','Cor da interface'],3,'As três: tamanho, estrutura e experiência com a tecnologia.'],
+['Aulas 10-12','Sobre a abordagem sociotécnica, é correto:',['Foca só na eficiência das máquinas','Mescla eficiência técnica com necessidades humanas','Dispensa o usuário para não atrasar','É o mesmo que terceirização'],1,'A Q8d da lista é a errada justamente por dizer que ela ignora as pessoas.'],
+['Aulas 10-12','A técnica que mede o tempo para recuperar o investimento é:',['VPL','TIR','Payback','ROI'],2,'Payback, útil em ambiente de alto risco.'],
+['Aula 7','Uma característica do B2B é:',['Desintermediação','Transações por redes setoriais privadas','Venda para uso pessoal','Leilão entre pessoas'],1,'Desintermediação é do B2C (pegadinha da Q3b).']
+];
+const $=s=>document.querySelector(s),app=$('#app');
+let mode='F',aula='Todas',known={},deck=[],i=0,back=false,onlyMiss=false,qs=[],qi=0,pick=null,hits=0;
+try{known=JSON.parse(localStorage.getItem('fsi-known')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('fsi-known',JSON.stringify(known))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function filt(){$('#filt').innerHTML=A.map(a=>`<button aria-pressed="${a===aula}" data-a="${a}">${a}</button>`).join('')}
+function build(){const base=F.map((f,k)=>({f,k})).filter(o=>aula==='Todas'||o.f[0]===aula);deck=onlyMiss?base.filter(o=>known[o.k]!==true):base;i=0;back=false}
+function rF(){
+ if(!deck.length){app.innerHTML=`<p class="empty">Nada para revisar aqui. ${onlyMiss?'Você marcou tudo como sabido.':''}</p><div class="bar"><button id="all">Ver todas as fichas</button><button id="rst">Zerar marcações</button></div>`;return}
+ const o=deck[i],f=o.f,n=F.filter((x,k)=>(aula==='Todas'||x[0]===aula)&&known[k]===true).length,tot=F.filter(x=>aula==='Todas'||x[0]===aula).length;
+ app.innerHTML=`<div class="prog" aria-label="Fichas sabidas"><i style="width:${tot?n/tot*100:0}%"></i></div>
+ <div class="bar"><span class="cnt grow">Ficha ${i+1} de ${deck.length} · sei ${n} de ${tot}</span><button id="mix">Embaralhar</button><button id="miss" aria-pressed="${onlyMiss}">${onlyMiss?'Mostrar todas':'Só as que não sei'}</button></div>
+ <div class="card ${back?'back':''}" id="cd" tabindex="0" role="button" aria-label="Virar ficha"><span class="tag">${esc(f[0])}</span><span class="side">${back?'resposta':'toque para virar'}</span><p>${esc(back?f[2]:f[1])}</p></div>
+ <div class="bar"><button id="prv">Anterior</button><span class="grow"></span><button class="no" id="nao">Não sei</button><button class="yes" id="sim">Sei</button><button id="nxt">Próxima</button></div>`}
+function startQ(){qs=shuf(Q.filter(q=>aula==='Todas'||q[0]===aula));qi=0;pick=null;hits=0}
+function rQ(){
+ if(!qs.length){app.innerHTML='<p class="empty">Sem questões para esse filtro.</p>';return}
+ if(qi>=qs.length){app.innerHTML=`<div class="q"><p class="score">${hits}/${qs.length}</p><p>${hits/qs.length>=.8?'Mandou bem. Refaz amanhã para fixar.':'Volta nas fichas do que errou e tenta de novo.'}</p><button id="again">Refazer embaralhado</button></div>`;return}
+ const q=qs[qi];
+ app.innerHTML=`<div class="prog"><i style="width:${qi/qs.length*100}%"></i></div><div class="bar"><span class="cnt grow">Questão ${qi+1} de ${qs.length} · acertos ${hits}</span></div>
+ <div class="q"><span class="cnt">${esc(q[0])}</span><h2>${esc(q[1])}</h2>${q[2].map((t,k)=>`<button class="opt ${pick===null?'':k===q[3]?'right':k===pick?'wrong':''}" data-k="${k}" ${pick!==null?'disabled':''}>${'ABCD'[k]}) ${esc(t)}</button>`).join('')}
+ ${pick!==null?`<div class="exp"><b>${pick===q[3]?'Certo.':'Errado.'}</b> ${esc(q[4])}</div><div class="bar"><span class="grow"></span><button id="qn">${qi+1<qs.length?'Próxima':'Ver resultado'}</button></div>`:''}</div>`}
+function render(){filt();$('#tF').setAttribute('aria-pressed',mode==='F');$('#tQ').setAttribute('aria-pressed',mode==='Q');mode==='F'?rF():rQ()}
+function mark(v){known[deck[i].k]=v;save();if(onlyMiss&&v){deck.splice(i,1);if(i>=deck.length)i=0}else i=(i+1)%deck.length;back=false;render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button,#cd');if(!b)return;const id=b.id;
+ if(b.dataset.a){aula=b.dataset.a;build();startQ();return render()}
+ if(b.dataset.k!==undefined&&pick===null){pick=+b.dataset.k;if(pick===qs[qi][3])hits++;return render()}
+ ({tF:()=>{mode='F'},tQ:()=>{mode='Q';startQ()},cd:()=>{back=!back},nxt:()=>{i=(i+1)%deck.length;back=false},prv:()=>{i=(i-1+deck.length)%deck.length;back=false},mix:()=>{deck=shuf(deck);i=0;back=false},miss:()=>{onlyMiss=!onlyMiss;build()},all:()=>{onlyMiss=false;build()},rst:()=>{known={};save();build()},qn:()=>{qi++;pick=null},again:()=>startQ()}[id]||(()=>{}))();
+ if(id==='sim')return mark(true);if(id==='nao')return mark(false);render()});
+document.addEventListener('keydown',e=>{if(mode!=='F'||!deck.length)return;if(e.key==='ArrowRight'){i=(i+1)%deck.length;back=false;render()}else if(e.key==='ArrowLeft'){i=(i-1+deck.length)%deck.length;back=false;render()}else if(e.key===' '&&document.activeElement.id==='cd'){e.preventDefault();back=!back;render()}});
+build();render();
+}
+</script>
+</body></html>
