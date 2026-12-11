@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FSI P2: flashcards e quiz</title>
-<meta name="claude:search" content="Ferramenta de estudo com flashcards e quiz de múltipla escolha sobre Fundamentos de Sistemas de Informação: comércio eletrônico, ética em SI, gestão do conhecimento, decisão e mudança organizacional. A pessoa vira fichas pautadas, marca o que sabe e refaz só o que errou, ou responde um simulado com correção comentada. Visual de ficha de caderno com marca-texto.">
+<meta name="claude:search" content="Ferramenta de estudo com flashcards, quiz e modo verdadeiro ou falso de múltipla escolha sobre Fundamentos de Sistemas de Informação: comércio eletrônico, ética em SI, gestão do conhecimento, decisão e mudança organizacional. A pessoa vira fichas pautadas, marca o que sabe e refaz só o que errou, ou responde um simulado com correção comentada. Visual de ficha de caderno com marca-texto.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: caderno de estudo, leve e direto
@@ -32,7 +32,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:0 0 6px;font-weight:80
 <header class="top">
 <h1>FSI P2: <span class="hl">flashcards e quiz</span></h1>
 <p class="sub">Aulas 7 a 12, com o conteúdo dos slides e as pegadinhas da Lista 2.</p>
-<div class="tabs" role="group" aria-label="Modo"><button id="tF" aria-pressed="true">Flashcards</button><button id="tQ" aria-pressed="false">Quiz</button></div>
+<div class="tabs" role="group" aria-label="Modo"><button id="tF" aria-pressed="true">Flashcards</button><button id="tQ" aria-pressed="false">Quiz</button><button id="tV" aria-pressed="false">V ou F</button></div>
 <div class="filt" id="filt" role="group" aria-label="Filtrar por aula"></div>
 </header>
 <style>
@@ -58,6 +58,10 @@ main{max-width:760px;margin:0 auto;padding:10px 16px 40px}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
 .exp{margin-top:12px;padding:12px 14px;border-left:4px solid var(--teal);background:color-mix(in srgb,var(--teal) 12%,transparent);border-radius:6px}
 .score{font-size:48px;font-weight:800;line-height:1}
+.vf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.vf button{min-height:56px;font-size:18px;font-weight:800}
+.vf .right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.vf .wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.trap{display:inline-block;margin-top:6px;font-size:14px;color:var(--mute)}
+.q .stmt{font-family:"Patrick Hand",cursive;font-size:clamp(20px,4.4vw,25px);line-height:1.35;margin:6px 0 0}
 </style>
 <script>
 {
@@ -169,8 +173,74 @@ const Q=[
 ['Aulas 10-12','A técnica que mede o tempo para recuperar o investimento é:',['VPL','TIR','Payback','ROI'],2,'Payback, útil em ambiente de alto risco.'],
 ['Aula 7','Uma característica do B2B é:',['Desintermediação','Transações por redes setoriais privadas','Venda para uso pessoal','Leilão entre pessoas'],1,'Desintermediação é do B2C (pegadinha da Q3b).']
 ];
+
+const V=[
+['Aula 7','E-commerce é o uso da TI e da comunicação para executar todas as funções da empresa.',0,'Essa é a definição de e-business. E-commerce é compra e venda por meios eletrônicos.'],
+['Aula 7','E-commerce é a compra e venda por meios eletrônicos, geralmente para uso pessoal e não para revenda.',1,'Definição correta.'],
+['Aula 7','E-commerce é a compra e venda por meios eletrônicos, geralmente para revenda e não para uso pessoal.',0,'Inverteram: é para uso pessoal e NÃO para revenda.'],
+['Aula 7','O e-marketplace é a definição de comércio eletrônico.',0,'Marketplace é só um dos modelos de negócio.'],
+['Aula 7','No leilão eletrônico, produtos e preços variam de acordo com a demanda.',1,'Correto (ex.: eBay).'],
+['Aula 7','Na loja virtual, uma plataforma reúne vários vendedores num só lugar.',0,'Isso é e-marketplace. Loja virtual vende os próprios produtos.'],
+['Aula 7','No B2B, as transações ocorrem por redes setoriais privadas.',1,'Correto: é o detalhe que define o B2B.'],
+['Aula 7','A categoria B2B tem como uma de suas características a desintermediação.',0,'Desintermediação é conceito do B2C (Q3b da lista).'],
+['Aula 7','No C2C, consumidores negociam diretamente entre si.',1,'Correto (ex.: OLX).'],
+['Aula 7','O m-commerce se resume a marketing personalizado via celular.',0,'Não é só marketing: amplia a personalização para qualquer hora e lugar.'],
+['Aula 7','O m-commerce usa dispositivos sem fio para transações B2C e B2B, ampliando a personalização para qualquer hora e lugar.',1,'Correto.'],
+['Aula 7','Desintermediação é a transição de uma função intermediária para uma nova fonte intermediária.',0,'Isso é reintermediação. Desintermediação é retirar o intermediário.'],
+['Aula 7','A desintermediação torna mais direta a relação fabricante-cliente e reduz o custo do produto.',1,'Correto.'],
+['Aula 7','A desintermediação aumenta o custo final para o consumidor, pois o fabricante assume a distribuição.',0,'Reduz o custo: menos gente lucrando no meio.'],
+['Aula 7','A infraestrutura universal da internet está ligada à interoperabilidade: padrões adotáveis por qualquer organização.',1,'Correto.'],
+['Aula 7','A infraestrutura universal se refere às funcionalidades avançadas que cada sistema oferece.',0,'Não tem a ver com funcionalidades, e sim com padrões (interoperabilidade).'],
+['Aula 7','A intranet é uma rede pública, acessada por clientes e fornecedores.',0,'Intranet é interna, só funcionários.'],
+['Aula 7','O conflito de canais ocorre quando a empresa vende pela internet e passa a competir com seus próprios canais tradicionais.',1,'Correto.'],
+['Aula 7','Pequenos fornecedores temem virar commodity ao entrar em e-marketplaces, o que gera resistência na cadeia de suprimentos.',0,'São os GRANDES fornecedores. Para os pequenos é oportunidade (inclusão).'],
+['Aula 7','Os modelos de negócios emergentes já possuem caminhos comprovados para lucro sustentável.',0,'O desafio é justamente que ainda NÃO têm caminhos comprovados.'],
+['Aula 8','As questões éticas, sociais e políticas delimitam direitos e deveres sobre informação e qualidade de vida, mas não tratam de direitos de propriedade.',0,'Tratam sim de propriedade (Q3c da lista).'],
+['Aula 8','As dimensões morais dos SI são: informação, propriedade, qualidade do sistema e qualidade de vida.',1,'Correto (Q3e da lista).'],
+['Aula 8','As dimensões morais dos SI são: informação, propriedade, segurança do sistema e qualidade de vida.',0,'É QUALIDADE do sistema, não segurança.'],
+['Aula 8','A ética trata das expectativas da sociedade sobre o curso de ação correto.',0,'Isso é a dimensão social. Ética é certo/errado na escolha individual.'],
+['Aula 8','A dimensão política envolve conflitos sociais que resultam em leis e estatutos.',1,'Correto.'],
+['Aula 8','Cookies são arquivos gráficos ocultos que monitoram o comportamento sem o usuário saber.',0,'Esses são os web bugs. Cookies identificam o visitante e monitoram visitas a sites.'],
+['Aula 8','O opt-in permite a coleta de dados até que o consumidor peça para parar.',0,'Isso é opt-out. Opt-in exige autorização prévia (explícito).'],
+['Aula 8','O opt-in é o modelo mais protetivo, pois exige consentimento explícito.',1,'Correto.'],
+['Aula 8','O P3P deixa os dados ilegíveis para quem não tem a chave.',0,'Isso é criptografia. P3P é o navegador comparar a política do site com suas preferências.'],
+['Aula 8','O direito autoral protege obras literárias, artísticas e programas de computador por tempo indeterminado.',0,'É por tempo DETERMINADO (limitado).'],
+['Aula 8','Patentes, marcas e desenho industrial fazem parte da propriedade industrial.',1,'Correto.'],
+['Aula 8','O desenho industrial protege as invenções, garantindo monopólio sobre a ideia.',0,'Isso é patente. Desenho industrial protege a aparência do produto.'],
+['Aula 8','A LER é uma doença ocupacional causada por esforços repetitivos.',1,'Correto.'],
+['Aula 8','A síndrome da tela do computador causa estresse ocular, dor de cabeça e visão turva.',1,'Correto.'],
+['Aula 9','A gestão do conhecimento é um processo sistemático e intencional de geração, codificação e disseminação de conhecimentos para atingir a excelência organizacional.',1,'Definição literal (Q9a).'],
+['Aula 9','A gestão do conhecimento é um processo espontâneo e informal de geração e disseminação de conhecimentos.',0,'É SISTEMÁTICO e INTENCIONAL.'],
+['Aula 9','Na economia globalizada, o conhecimento é um ativo secundário; máquinas e prédios são o capital mais importante.',0,'Conhecimento é o ativo MAIS importante (Q9b).'],
+['Aula 9','A criação de cargos específicos, como o CKO, é um dos investimentos para obter vantagem competitiva.',1,'Correto.'],
+['Aula 9','Os sistemas de escritório têm como função principal capturar e codificar conhecimento por meio de IA.',0,'Escritório DISTRIBUI. Capturar e codificar é IA (Q9d).'],
+['Aula 9','Os STC auxiliam na criação de conhecimento e exigem hardware potente e software específico, como CAD.',1,'Correto (Q9c).'],
+['Aula 9','As redes neurais pertencem aos sistemas de colaboração em grupo.',0,'Redes neurais são IA (Q9e).'],
+['Aula 9','Groupware, intranets e portais corporativos são sistemas de colaboração em grupo.',1,'Correto: eles compartilham.'],
+['Aula 9','A infraestrutura de TI do conhecimento é composta exclusivamente por sistemas de IA.',0,'Também há escritório, colaboração e STC.'],
+['Aulas 10-12','O SAD combina dados, ferramentas analíticas e modelos para apoiar decisões estruturadas e semiestruturadas.',1,'Correto.'],
+['Aulas 10-12','O SAD apoia principalmente decisões não estruturadas da alta administração.',0,'Isso é o SAE. O SAD é gerencial, estruturadas e semiestruturadas.'],
+['Aulas 10-12','Os SAD são divididos em orientados por modelo e orientados por dados.',1,'Correto pelo Laudon (Q3d).'],
+['Aulas 10-12','A análise de sensibilidade faz perguntas "e se" para ver o impacto da mudança de uma variável no resultado.',1,'Correto.'],
+['Aulas 10-12','Os estágios da decisão são: inteligência, concepção, seleção e implementação, sempre em ordem linear.',0,'O processo NÃO é linear: o decisor volta etapas.'],
+['Aulas 10-12','Quanto mais baixo o nível hierárquico, menos estruturada é a decisão.',0,'Inverteram: quanto mais baixo, MAIS estruturada.'],
+['Aulas 10-12','O SADG facilita a solução de problemas não estruturados por vários decisores em conjunto.',1,'Correto.'],
+['Aulas 10-12','O data mart é o grande armazém de dados de toda a empresa.',0,'Esse é o data warehouse. Data mart é um subconjunto por assunto.'],
+['Aulas 10-12','A reengenharia é o reprojeto radical dos processos de negócio.',1,'Correto (Q5).'],
+['Aulas 10-12','A reengenharia consiste na simplificação dos procedimentos operacionais padrão.',0,'Isso é racionalização de procedimentos.'],
+['Aulas 10-12','A automação é o nível de mudança com maior risco e maior retorno.',0,'Automação é o MENOR risco e retorno. O maior é mudança de paradigma.'],
+['Aulas 10-12','O TQM é de origem japonesa e promove mudança gradual e contínua.',1,'Correto.'],
+['Aulas 10-12','A reengenharia é a estratégia mais lenta e suave, focada na melhoria contínua.',0,'Isso descreve o TQM. Reengenharia é rápida e radical.'],
+['Aulas 10-12','O payback mede o tempo para recuperar o investimento e é útil em ambientes de alto risco.',1,'Correto (Q3a).'],
+['Aulas 10-12','O VPL é a taxa que iguala o valor do investimento aos seus retornos futuros.',0,'Isso é a TIR. VPL é valor presente dos fluxos menos o custo inicial.'],
+['Aulas 10-12','As três dimensões do risco de um projeto são tamanho, estrutura e experiência com a tecnologia.',1,'Correto (Q4).'],
+['Aulas 10-12','Projetos com requisitos claros e bem definidos têm risco maior.',0,'Requisitos claros REDUZEM o risco.'],
+['Aulas 10-12','A abordagem sociotécnica foca exclusivamente na eficiência técnica, ignorando necessidades humanas.',0,'Ela MESCLA técnica com necessidades humanas (Q8d).'],
+['Aulas 10-12','A implementação deve ser tratada como mudança organizacional planejada, e não só instalação técnica.',1,'Correto.'],
+['Aulas 10-12','O agente de mudança é o catalisador que garante a adaptação da organização ao novo sistema.',1,'Correto.']
+];
 const $=s=>document.querySelector(s),app=$('#app');
-let mode='F',aula='Todas',known={},deck=[],i=0,back=false,onlyMiss=false,qs=[],qi=0,pick=null,hits=0;
+let vs=[],vi=0,vp=null,vh=0,vmiss=[],mode='F',aula='Todas',known={},deck=[],i=0,back=false,onlyMiss=false,qs=[],qi=0,pick=null,hits=0;
 try{known=JSON.parse(localStorage.getItem('fsi-known')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('fsi-known',JSON.stringify(known))}catch(e){}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,12 +262,22 @@ function rQ(){
  app.innerHTML=`<div class="prog"><i style="width:${qi/qs.length*100}%"></i></div><div class="bar"><span class="cnt grow">Questão ${qi+1} de ${qs.length} · acertos ${hits}</span></div>
  <div class="q"><span class="cnt">${esc(q[0])}</span><h2>${esc(q[1])}</h2>${q[2].map((t,k)=>`<button class="opt ${pick===null?'':k===q[3]?'right':k===pick?'wrong':''}" data-k="${k}" ${pick!==null?'disabled':''}>${'ABCD'[k]}) ${esc(t)}</button>`).join('')}
  ${pick!==null?`<div class="exp"><b>${pick===q[3]?'Certo.':'Errado.'}</b> ${esc(q[4])}</div><div class="bar"><span class="grow"></span><button id="qn">${qi+1<qs.length?'Próxima':'Ver resultado'}</button></div>`:''}</div>`}
-function render(){filt();$('#tF').setAttribute('aria-pressed',mode==='F');$('#tQ').setAttribute('aria-pressed',mode==='Q');mode==='F'?rF():rQ()}
+function startV(only){vs=shuf(only||V.filter(v=>aula==='Todas'||v[0]===aula));vi=0;vp=null;vh=0;vmiss=[]}
+function rV(){
+ if(!vs.length){app.innerHTML='<p class="empty">Sem afirmações para esse filtro.</p>';return}
+ if(vi>=vs.length){app.innerHTML=`<div class="q"><p class="score">${vh}/${vs.length}</p><p>${vmiss.length?'Errou '+vmiss.length+'. Refaz só essas até zerar.':'Zerou os erros. Arrasou.'}</p><div class="bar">${vmiss.length?'<button id="vmiss">Refazer só as que errei</button>':''}<button id="vagain">Refazer tudo embaralhado</button></div></div>`;return}
+ const v=vs[vi],ok=vp!==null&&vp===v[2];
+ app.innerHTML=`<div class="prog"><i style="width:${vi/vs.length*100}%"></i></div><div class="bar"><span class="cnt grow">Afirmação ${vi+1} de ${vs.length} · acertos ${vh}</span></div>
+ <div class="q"><span class="cnt">${esc(v[0])} · leia procurando a palavra trocada</span><p class="stmt">${esc(v[1])}</p>
+ <div class="vf">${[1,0].map(x=>`<button data-v="${x}" class="${vp===null?'':x===v[2]?'right':x===vp?'wrong':''}" ${vp!==null?'disabled':''}>${x?'Verdadeiro':'Falso'}</button>`).join('')}</div>
+ ${vp!==null?`<div class="exp"><b>${ok?'Certo.':'Errado.'}</b> É ${v[2]?'verdadeira':'falsa'}. ${esc(v[3])}</div><div class="bar"><span class="grow"></span><button id="vn">${vi+1<vs.length?'Próxima':'Ver resultado'}</button></div>`:''}</div>`}
+function render(){filt();$('#tF').setAttribute('aria-pressed',mode==='F');$('#tQ').setAttribute('aria-pressed',mode==='Q');$('#tV').setAttribute('aria-pressed',mode==='V');mode==='F'?rF():mode==='Q'?rQ():rV()}
 function mark(v){known[deck[i].k]=v;save();if(onlyMiss&&v){deck.splice(i,1);if(i>=deck.length)i=0}else i=(i+1)%deck.length;back=false;render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button,#cd');if(!b)return;const id=b.id;
- if(b.dataset.a){aula=b.dataset.a;build();startQ();return render()}
+ if(b.dataset.a){aula=b.dataset.a;build();startQ();startV();return render()}
+ if(b.dataset.v!==undefined&&vp===null){vp=+b.dataset.v;if(vp===vs[vi][2])vh++;else vmiss.push(vs[vi]);return render()}
  if(b.dataset.k!==undefined&&pick===null){pick=+b.dataset.k;if(pick===qs[qi][3])hits++;return render()}
- ({tF:()=>{mode='F'},tQ:()=>{mode='Q';startQ()},cd:()=>{back=!back},nxt:()=>{i=(i+1)%deck.length;back=false},prv:()=>{i=(i-1+deck.length)%deck.length;back=false},mix:()=>{deck=shuf(deck);i=0;back=false},miss:()=>{onlyMiss=!onlyMiss;build()},all:()=>{onlyMiss=false;build()},rst:()=>{known={};save();build()},qn:()=>{qi++;pick=null},again:()=>startQ()}[id]||(()=>{}))();
+ ({tF:()=>{mode='F'},tQ:()=>{mode='Q';startQ()},tV:()=>{mode='V';startV()},vn:()=>{vi++;vp=null},vagain:()=>startV(),vmiss:()=>startV(vmiss.slice()),cd:()=>{back=!back},nxt:()=>{i=(i+1)%deck.length;back=false},prv:()=>{i=(i-1+deck.length)%deck.length;back=false},mix:()=>{deck=shuf(deck);i=0;back=false},miss:()=>{onlyMiss=!onlyMiss;build()},all:()=>{onlyMiss=false;build()},rst:()=>{known={};save();build()},qn:()=>{qi++;pick=null},again:()=>startQ()}[id]||(()=>{}))();
  if(id==='sim')return mark(true);if(id==='nao')return mark(false);render()});
 document.addEventListener('keydown',e=>{if(mode!=='F'||!deck.length)return;if(e.key==='ArrowRight'){i=(i+1)%deck.length;back=false;render()}else if(e.key==='ArrowLeft'){i=(i-1+deck.length)%deck.length;back=false;render()}else if(e.key===' '&&document.activeElement.id==='cd'){e.preventDefault();back=!back;render()}});
 build();render();
